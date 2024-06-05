@@ -147,3 +147,142 @@ def create_diploid_fsa(fst, total_copy_numbers=False):
     diploid_fsa.add_arc(0, ('X', 'X', 0, 0))
 
     return diploid_fsa
+
+def reroot_using_normal_genome(tree, normal_name):
+    '''
+    reroot the output of neighbor joining tree using diploid normal copy number profile
+    '''
+    tree_deep_copy = Bio.Phylo.BaseTree.copy.deepcopy(tree)
+    parent_clade = None
+    clade_to_remove = None
+
+    # Find the clade and its parent
+    for clade in tree_deep_copy.find_clades():
+        for child in clade.clades:
+            if child.name == normal_name:
+                parent_clade = clade
+                clade_to_remove = child
+                break
+        if clade_to_remove:
+            break
+
+    if not clade_to_remove:
+        raise ValueError(f"Clade named '{normal_name}' not found.")
+
+    # If the clade to remove is not a terminal node (it has children)
+    if clade_to_remove.clades:
+        raise ValueError("Clade removal only supported for terminal nodes (leaves).")
+
+    # Remove the clade from its parent
+    parent_clade.clades.remove(clade_to_remove)
+
+    # Creating a new normal_name clade and set it as root
+    normal_clade = Bio.Phylo.BaseTree.Clade(name = normal_name)
+    normal_clade.clades.append(parent_clade)
+    result_tree = Bio.Phylo.BaseTree.Tree(root = normal_clade)
+
+    return result_tree
+
+
+
+def dictionary_human(dict_input):
+    '''
+    A function to convert a dictionary with fsa into a human-readable format.
+
+    Example:
+        dict_input: {<Vector FST @some_address> : 10} -> dict_output: {"1111X1111" : 10}
+        dict_input: {"internal_1": <Vector FST @some_address>} -> dict_output: {"internal_1": "1111X1111"}
+    '''
+    dict_output = {}
+    key_1 = list(dict_input.keys())
+    key_1 = key_1[0]
+    if isinstance(key_1, str):
+        for key in dict_input.keys():
+            dict_output[key] = fsa_to_string(dict_input[key])
+    if isinstance(key_1, fstlib.core.Fst):
+        for key in dict_input.keys():
+            dict_output[fsa_to_string(key)] = dict_input[key]
+    return dict_output
+
+def get_parent(tree, child_clade):
+    # IMPORTANT: This get_parent is rather expensive, avoid calling it over and over again
+    # But this is for later
+    node_path = [tree.root] + tree.get_path(child_clade)
+    return node_path[-2]
+
+def branch_length_sum(tree, fst, fsa_dict, normal_name):
+    '''
+    Calculate the sum of branch length of the given tree
+    '''
+    clade_list = [clade for clade in tree.find_clades(order="preorder") if clade.name != normal_name]
+    distance = 0
+    for clade in clade_list:
+        parent = get_parent(tree, clade)
+        distance += float(fstlib.score(fst, fsa_dict[parent.name], fsa_dict[clade.name]))
+    return distance
+
+def branch_length_summary(tree, fst, fsa_dict, normal_name):
+    '''
+    Calculate and summarize the branch length into a dictionary
+    For a simple phylogenetic tree with 2 taxa and 1 internal node and 1 root labeled diploid, the output dictionary
+    would look like this:
+    {
+        "diploid-internal1": int value,
+        "internal1-taxon1": int value,
+        "internal1-taxon2": int value
+    }
+    '''
+    clade_list = [clade for clade in tree.find_clades(order="preorder") if clade.name != normal_name]
+    distance = 0
+    result = {}
+    for clade in clade_list:
+        parent = get_parent(tree, clade)
+        distance = float(fstlib.score(fst, fsa_dict[parent.name], fsa_dict[clade.name]))
+        key = parent.name + "-" + clade.name
+        result[key] = distance
+    return result
+
+def weight_adder(fsa):
+    '''
+    Get the weight of a fsa
+    '''
+    states = fsa.states()
+    result = 0
+    for state in states:
+        arc_iterator = fsa.arcs(state)
+        while not arc_iterator.done():
+            result += float(arc_iterator.value().weight)
+            arc_iterator.next()
+    return result
+
+def largest_weight_fsa(input_fsa):
+    '''
+    Get the largest weight of a fsa (i.e. the weight of the "longest path"
+    '''
+    input_fsa_inverse = fstlib.arcmap(input_fsa, map_type = "invert")
+    largest_weight = -weight_adder(fstlib.shortestpath(input_fsa_inverse))
+    return largest_weight
+
+def smallest_weight_fsa(input_fsa):
+    '''
+    Get the smallest weight of a fsa (i.e. the weight of the "shortest path")
+    '''
+    smallest_weight = weight_adder(fstlib.shortestpath(input_fsa))
+    return smallest_weight
+
+def parent_two_children_distance(tree, node, fst, normal_name, fsa_dict):
+    '''
+    Calculate the sum of these three distances :
+        1. input node and its left child
+        2. input node and its right child
+        3. input node and its parent
+    '''
+    children = [item for item in node.clades if item.name != normal_name]
+    left_child = children[0]
+    right_child = children[1]
+    parent = get_parent(tree, node)
+    distance = []
+    distance.append(float(fstlib.score(fst, fsa_dict[parent.name], fsa_dict[node.name])))
+    distance.append(float(fstlib.score(fst, fsa_dict[node.name], fsa_dict[left_child.name])))
+    distance.append(float(fstlib.score(fst, fsa_dict[node.name], fsa_dict[right_child.name])))
+    return distance

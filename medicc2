@@ -137,7 +137,35 @@ parser.add_argument("--fst-chr-separator", type=str, dest='fst_chr_separator', d
                     help = 'Expert option: character used to separate chromosomes in the FST (default: \"X\").')
 parser.add_argument("--wgd-x2", action='store_true', default=False, dest='wgd_x2',
                     help='Expert option: Treat WGD as a x2 operation (default: False).', required=False)
+parser.add_argument("--ancestral-reconstruction-method", type = str, dest = "ancestral_reconstruction_method",
+                    default = "Gibbs", help = "Expert option: Set the reconstruction method for ancestral copy number profiles. "
+                                              "Gibbs or Greedy, default: Gibbs", required = False)
+parser.add_argument("--alpha-init", type = float, dest = "alpha_init", default = 0.8,
+                    help =  'Expert option: The inital alpha for prune sampler with simulated annealing, default: 0.8 '
+                            'should work for most scenarios', required = False)
+parser.add_argument("--k", type = str, dest = "k", default = "auto",
+                    help = "Exprty option: The slope for prune sampler with simulated annealing, default: auto",
+                    required = False)
+parser.add_argument("--iterations", type = str, dest = "iterations", default = "500",
+                    help = "Expert option: Set the number of iterations for the Gibbs Sampler, default: None will "
+                           "dynamically determine the number of iterations based on total branch length", required =
+                    False)
+parser.add_argument("--prune-weight-Gibbs-Sampler", type = str, dest = "prune_weight_Gibbs_Sampler", default = "None",
+                    help = "Expert option: Prune weight in ancestor reconstruction using Gibbs Sampler. Default: "
+                           "None. If set manually, no simulated annealing will be performed and prune sampler will "
+                           "prune with this manual prune weight all the time. Do not set to anything if you are not "
+                           "sure.")
+parser.add_argument("--Gibbs-Sampler-Max-Iterations", type = int, dest = "gibbs_sampler_max_iterations", default = 500,
+                    help = "Expert option: Maximum number of iterations the Gibbs sampler will run. Only valid if "
+                           "iterations is set to 'auto', default: 500")
 args = parser.parse_args()
+
+# TODO: Tree reconstruction
+# TODO: Nearest neightbor interchange
+# TODO: Subtree pruning recrafting
+
+# TODO: Indel problem
+# TODO: Metropolis Hasting way of doing ancestral reconstruction
 
 
 if args.verbose:
@@ -216,7 +244,13 @@ sample_labels, pairwise_distances, nj_tree, final_tree, output_df, events_df = m
     wgd_x2=args.wgd_x2,
     total_cn=args.total_copy_numbers,
     n_cores=args.n_cores,
-    reconstruct_events=args.events)
+    reconstruct_events=args.events,
+    ancestral_reconstruction_method=args.ancestral_reconstruction_method,
+    alpha_init=args.alpha_init,
+    k=args.k,
+    iterations=args.iterations,
+    prune_weight_Gibbs_Sampler=args.prune_weight_Gibbs_Sampler,
+    Gibbs_iter_max=args.gibbs_sampler_max_iterations)
 
 
 # Write events table and overlap events with chromosome and oncogenes

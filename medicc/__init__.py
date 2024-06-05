@@ -12,7 +12,7 @@ import medicc.plot
 import medicc.sim
 import medicc.stats
 import medicc.tools
-from medicc.ancestors import reconstruct_ancestors
+from medicc.ancestors import reconstruct_ancestors, reconstruct_ancestors_Gibbs_Sampler
 from medicc.core import *
 from medicc.factory import *
 

@@ -27,7 +27,13 @@ def main(input_df,
          no_wgd=False,
          total_cn=False,
          n_cores=None,
-         reconstruct_events=False):
+         reconstruct_events=False,
+         ancestral_reconstruction_method='Gibbs',
+         alpha_init=0.8,
+         k="auto",
+         iterations=None,
+         prune_weight_Gibbs_Sampler = "None",
+         Gibbs_iter_max = 500):
     """ MEDICC Main Method """
 
     symbol_table = asymm_fst.input_symbols()
@@ -86,20 +92,43 @@ def main(input_df,
     final_tree = copy.deepcopy(nj_tree)
 
     if ancestral_reconstruction:
-        logger.info("Reconstructing ancestors.")
-        ancestors = medicc.reconstruct_ancestors(tree=final_tree,
-                                                 samples_dict=FSA_dict,
-                                                 fst=asymm_fst,
-                                                 normal_name=normal_name,
-                                                 prune_weight=prune_weight)
+        if ancestral_reconstruction_method == "Greedy":
+            logger.info("Reconstructing ancestors using greedy Felsenstein's tree-pruning algorithm")
+            ancestors = medicc.reconstruct_ancestors(tree=final_tree,
+                                                     samples_dict=FSA_dict,
+                                                     fst=asymm_fst,
+                                                     normal_name=normal_name,
+                                                     prune_weight=prune_weight)
 
-        ## Create and write output data frame with ancestors
-        logger.info("Creating output copynumbers.")
-        output_df = create_df_from_fsa(input_df, ancestors)
+            ## Create and write output data frame with ancestors
+            logger.info("Creating output copynumbers.")
+            output_df = create_df_from_fsa(input_df, ancestors)
 
-        ## Update branch lengths with ancestors
-        logger.info("Updating branch lengths of final tree using ancestors.")
-        update_branch_lengths(final_tree, asymm_fst, ancestors, normal_name)
+            ## Update branch lengths with ancestors
+            logger.info("Updating branch lengths of final tree using ancestors.")
+            update_branch_lengths(final_tree, asymm_fst, ancestors, normal_name)
+        elif ancestral_reconstruction_method == "Gibbs":
+            logger.info("Reconstructing ancestors using Gibbs sampler")
+            ancestors = medicc.reconstruct_ancestors_Gibbs_Sampler(input_tree=final_tree,
+                                                     samples_dict=FSA_dict,
+                                                     fst=asymm_fst,
+                                                     normal_name=normal_name,
+                                                     alpha_init = alpha_init,
+                                                     k = k,
+                                                     iterations = iterations,
+                                                     prune_weight=prune_weight_Gibbs_Sampler,
+                                                     iteration_max=Gibbs_iter_max)
+
+            ## Create and write output data frame with ancestors
+            logger.info("Creating output copynumbers.")
+            output_df = create_df_from_fsa(input_df, ancestors)
+
+            ## Update branch lengths with ancestors
+            logger.info("Updating branch lengths of final tree using ancestors.")
+            update_branch_lengths(final_tree, asymm_fst, ancestors, normal_name)
+        else:
+            raise ValueError("Invalid ancestral reconstruction method")
+
     else:
         output_df = None
 
