@@ -232,9 +232,9 @@ if args.n_cores is not None:
 # Run main method
 logger.info("Running main reconstruction routine.")
 sample_labels, pairwise_distances, nj_tree, final_tree, output_df, events_df = medicc.main(
-    input_df, 
-    fst, 
-    normal_name, 
+    input_df=input_df,
+    asymm_fst=fst,
+    normal_name=normal_name,
     input_tree=input_tree, 
     ancestral_reconstruction=not args.topology_only,
     chr_separator=args.fst_chr_separator.strip(),
@@ -284,7 +284,8 @@ medicc.io.write_branch_lengths(tree=final_tree, out_name=os.path.join(
     output_dir, output_prefix + "_branch_lengths.tsv"))
 
 # Write ouput table
-output_df.to_csv(os.path.join(output_dir, output_prefix + "_final_cn_profiles.tsv"), sep='\t')
+if not args.topology_only:
+    output_df.to_csv(os.path.join(output_dir, output_prefix + "_final_cn_profiles.tsv"), sep='\t')
 
 # Summarize
 logger.info("Writing patient summary.")
@@ -298,8 +299,8 @@ summary.to_csv(os.path.join(output_dir, output_prefix + "_summary.tsv"),
 if args.bootstrap_nr is not None:
     logger.info("Performing {} bootstrap runs (method: {})".format(args.bootstrap_nr, 
                                                                    args.bootstrap_method))
-    bootstrap_trees_df, support_tree = medicc.bootstrap.run_bootstrap(input_df, 
-                                                                      final_tree,
+    bootstrap_trees_df, support_tree = medicc.bootstrap.run_bootstrap(input_df=input_df,
+                                                                      original_tree=final_tree,
                                                                       N_bootstrap=args.bootstrap_nr, 
                                                                       method=args.bootstrap_method,
                                                                       normal_name=normal_name,
@@ -313,6 +314,7 @@ if args.bootstrap_nr is not None:
         output_dir, output_prefix + "_support_tree"), plot_tree=False, draw_ascii=False)
     fig = medicc.plot.plot_tree(support_tree,
                                 title='support tree',
+                                normal_name=normal_name,
                                 show_branch_lengths=True,
                                 show_branch_support=True)
     fig.savefig(os.path.join(output_dir, output_prefix + '_support_tree.pdf'), bbox_inches='tight')
@@ -320,15 +322,18 @@ else:
     support_tree = None
 
 # Plot copy-number tracks
-if args.plot == 'both':
-    plotting = ['heatmap', 'bars']
-elif args.plot == 'auto':
-    if len(sample_labels) < 50:
-        plotting = ['bars']
-    else:
-        plotting = ['heatmap']
+if args.topology_only:
+    plotting = []
 else:
-    plotting = [args.plot]
+    if args.plot == 'both':
+        plotting = ['heatmap', 'bars']
+    elif args.plot == 'auto':
+        if len(sample_labels) < 50:
+            plotting = ['bars']
+        else:
+            plotting = ['heatmap']
+    else:
+        plotting = [args.plot]
 
 if 'bars' in plotting:
     logger.info("Plotting copy-number profiles (bars).")

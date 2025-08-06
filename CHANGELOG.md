@@ -1,5 +1,17 @@
 # Version 1
 
+## Version 1.1.2
+
+* Exchange `@cache` for `@lru_cache(maxsize=None)`
+
+## Version 1.1.1
+
+* Hotfix: Added extra compilation arguments to fix installation bugs
+
+## Version 1.1.0
+
+* Faster pairwise MED distance calculation 
+
 ## Version 1.0.4
 
 * added legacy_loh_asymm_fst
@@ -9,7 +21,6 @@
 * Misc
     * Additional checks for import_tree
     * Some changes to prevent pandas warnings
-
 
 ## Version 1.0.3
 
