@@ -157,6 +157,8 @@ parser.add_argument("--prune-weight-Gibbs-Sampler", type = str, dest = "prune_we
 parser.add_argument("--Gibbs-Sampler-Max-Iterations", type = int, dest = "gibbs_sampler_max_iterations", default = 500,
                     help = "Expert option: Maximum number of iterations the Gibbs sampler will run. Only valid if "
                            "iterations is set to 'auto', default: 500")
+parser.add_argument("--Gibbs-Sampler-initial-method", type = str, dest = "gibbs_sampler_initial_method", default = "greedy",
+                    help = "Expert option: Initial method for the Gibbs sampler, default: greedy. ")
 args = parser.parse_args()
 
 # TODO: Tree reconstruction
@@ -249,7 +251,8 @@ sample_labels, pairwise_distances, nj_tree, final_tree, output_df, events_df = m
     k=args.k,
     iterations=args.iterations,
     prune_weight_Gibbs_Sampler=args.prune_weight_Gibbs_Sampler,
-    Gibbs_iter_max=args.gibbs_sampler_max_iterations)
+    Gibbs_iter_max=args.gibbs_sampler_max_iterations,
+    initial_method = args.gibbs_sampler_initial_method)
 
 
 # Write events table and overlap events with chromosome and oncogenes

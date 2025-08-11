@@ -108,7 +108,7 @@ def __prune_sampler_simulated_annealing(input_fsa, iteration = None, prune_value
 
 
 def reconstruct_ancestors_Gibbs_Sampler(input_tree, samples_dict, fst, normal_name, alpha_init, k, iterations,
-                                        prune_weight = None, iteration_max = 500):
+                                        prune_weight = None, iteration_max = 500, initial_method = "greedy"):
     # TODO: For now all internal nodes are initialized using diploid genome, might be a good idea to use prune-0 to
     #  start but that might be slow. -> did not quite work, now we start with the reconstruct_ancestors(tree, samples_dict, fst, normal_name, prune_weight=0) genotype
     # TODO: This method now returns the last tree, we need the minimum tree
@@ -128,23 +128,34 @@ def reconstruct_ancestors_Gibbs_Sampler(input_tree, samples_dict, fst, normal_na
     distance_dict = {}
 
     # Initialize using normal diploid genome
-    for node in reversed(clade_list):
-        if len(node.clades) != 0:
-            # logger.debug("Initializing {}".format(node.name))
-            # children = [item for item in node.clades if item.name != normal_name]
-            # left_name = children[0].name  # X
-            # right_name = children[1].name  # Y
-            # fsa_l = fsa_dict[left_name]
-            # fsa_r = fsa_dict[right_name]
-            # input_T_X = (fst * fsa_l).project("input")
-            # input_T_Y = (fst * fsa_r).project("input")
-            # fsa_to_sample = fstlib.intersect(input_T_X.arcsort("olabel"), input_T_Y)
-            # new_fsa_node = __prune_sampler_simulated_annealing(fsa_to_sample, prune_value="0")
-            # fsa_dict[node.name] = new_fsa_node
-            internal_node_count += 1
+    if initial_method == "diploid":
+        for node in reversed(clade_list):
+            if len(node.clades) != 0:
+                logger.debug("Initializing {}".format(node.name))
+                fsa_dict[node.name] = fsa_dict["diploid"]
+                internal_node_count += 1
+    elif initial_method == "greedy":
+        # Initialize using a greedy solution
+        for node in reversed(clade_list):
+            if len(node.clades) != 0:
+                internal_node_count += 1
+        fsa_dict = reconstruct_ancestors(tree, samples_dict, fst, normal_name)
+    elif initial_method == "prune":
+        for node in reversed(clade_list):
+            if len(node.clades) != 0:
+                logger.debug("Initializing {}".format(node.name))
+                children = [item for item in node.clades if item.name != normal_name]
+                left_name = children[0].name  # X
+                right_name = children[1].name  # Y
+                fsa_l = fsa_dict[left_name]
+                fsa_r = fsa_dict[right_name]
+                input_T_X = (fst * fsa_l).project("input")
+                input_T_Y = (fst * fsa_r).project("input")
+                fsa_to_sample = fstlib.intersect(input_T_X.arcsort("olabel"), input_T_Y)
+                new_fsa_node = __prune_sampler_simulated_annealing(fsa_to_sample, prune_value="0")
+                fsa_dict[node.name] = new_fsa_node
+                internal_node_count += 1
 
-    # Initialize using a greedy solution
-    fsa_dict = reconstruct_ancestors(tree, samples_dict, fst, normal_name)
 
     # tree_height_pre = medicc.tools.branch_length_sum(tree, fst, fsa_dict, normal_name)
     distance_dict_summary = medicc.tools.branch_length_summary(tree, fst, fsa_dict, normal_name)

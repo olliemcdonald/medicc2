@@ -35,7 +35,8 @@ def main(input_df,
          k="auto",
          iterations=None,
          prune_weight_Gibbs_Sampler = "None",
-         Gibbs_iter_max = 500):
+         Gibbs_iter_max = 500,
+         initial_method = "Greedy"):
     """ MEDICC Main Method """
 
     symbol_table = asymm_fst.input_symbols()
@@ -118,7 +119,8 @@ def main(input_df,
                                                      k = k,
                                                      iterations = iterations,
                                                      prune_weight=prune_weight_Gibbs_Sampler,
-                                                     iteration_max=Gibbs_iter_max)
+                                                     iteration_max=Gibbs_iter_max,
+                                                     initial_method=initial_method)
 
             ## Create and write output data frame with ancestors
             logger.info("Creating output copynumbers.")
