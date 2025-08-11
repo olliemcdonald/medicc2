@@ -144,11 +144,10 @@ parser.add_argument("--alpha-init", type = float, dest = "alpha_init", default =
                     help =  'Expert option: The inital alpha for prune sampler with simulated annealing, default: 0.8 '
                             'should work for most scenarios', required = False)
 parser.add_argument("--k", type = str, dest = "k", default = "auto",
-                    help = "Exprty option: The slope for prune sampler with simulated annealing, default: auto",
+                    help = "Expert option: The slope for prune sampler with simulated annealing, default: auto",
                     required = False)
 parser.add_argument("--iterations", type = str, dest = "iterations", default = "500",
-                    help = "Expert option: Set the number of iterations for the Gibbs Sampler, default: None will "
-                           "dynamically determine the number of iterations based on total branch length", required =
+                    help = "Expert option: Set the number of iterations for the Gibbs Sampler, default: 500", required =
                     False)
 parser.add_argument("--prune-weight-Gibbs-Sampler", type = str, dest = "prune_weight_Gibbs_Sampler", default = "None",
                     help = "Expert option: Prune weight in ancestor reconstruction using Gibbs Sampler. Default: "
