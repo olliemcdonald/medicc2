@@ -3,7 +3,15 @@
 [![PyPI](https://img.shields.io/pypi/v/medicc2?color=green)](https://pypi.org/project/medicc2/)
 [![Conda](https://img.shields.io/conda/v/bioconda/medicc2?color=green)](https://anaconda.org/bioconda/medicc2)
 
+This repository is a fork of the original MEDICC2 project from the Schwarz lab: https://bitbucket.org/schwarzlab/medicc2.
+
 For more information see the accompanying publication [Whole-genome doubling-aware copy number phylogenies for cancer evolution with MEDICC2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-022-02794-9).
+
+# Changes in this fork
+
+This fork adds support for using `--wgd-x2` together with `--total-copy-numbers`. In this mode, whole-genome doubling is treated as a multiplicative total-copy-number event (`1 -> 2`, `2 -> 4`, `3 -> 6`) rather than the additive total-copy-number behavior.
+
+The fork includes additional bundled FST files for this combined mode and updates event reconstruction so that `--events` uses the same total-copy-number x2 WGD model.
 
 # Installation
 Install MEDICC2 via conda (recommended), pip or from source. MEDICC2 was developed and tested on unix-built systems (Linux and MacOS). For Windows users we recommended WSL2.

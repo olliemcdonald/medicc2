@@ -104,7 +104,11 @@ def calculate_cn_events_per_branch(cur_df, parent_name, child_name, alleles=['cn
     # TODO: load these outside of the function so they are not loaded every time
     asymm_fst, asymm_fst_nowgd, asymm_fst_1_wgd, asymm_fst_2_wgd, symbol_table = io.load_main_fsts(
         return_symbol_table=True)
-    if total_cn:
+    if total_cn and wgd_x2:
+        asymm_fst = io.read_fst(total_copy_numbers=True, wgd_x2=True)
+        asymm_fst_1_wgd = io.read_fst(total_copy_numbers=True, wgd_x2=True, n_wgd=1)
+        asymm_fst_2_wgd = None
+    elif total_cn:
         asymm_fst = io.read_fst(total_copy_numbers=True)
         asymm_fst_1_wgd = io.read_fst(total_copy_numbers=True, n_wgd=1)
         asymm_fst_2_wgd = None

@@ -42,7 +42,7 @@ def read_and_parse_input_data(filename, normal_name='diploid', input_type='tsv',
     duplicated_entries = input_df_stacked.duplicated(keep=False)
     if duplicated_entries.any():
         logger.warning("Duplicated entries found in input data: "
-                    f"{input_df_stacked.index[duplicated_entries]}")
+                       f"{input_df_stacked.index[duplicated_entries]}")
 
     normal_value = '2' if total_copy_numbers else '1'
     normal_samples = np.setdiff1d(input_df_stacked.index[
@@ -65,7 +65,7 @@ def read_and_parse_input_data(filename, normal_name='diploid', input_type='tsv',
     total_gaps = gaps[gaps>0].sum()
     if total_gaps > 1e8:
         logger.warning(f"Total of {total_gaps:.1e} bp gaps in the segmentation. Large gaps might "
-                    "affect the performance of MEDICC2.")
+                       "affect the performance of MEDICC2.")
 
     return input_df
 
@@ -82,11 +82,13 @@ def read_fst(user_fst=None, no_wgd=False, n_wgd=None, total_copy_numbers=False, 
         (False, None, False, False, False): os.path.join(objects_dir, 'wgd_asymm.fst'),
         (False, None, False, True, False): os.path.join(objects_dir, 'wgd_x2_asymm.fst'),
         (False, None, True, False, False): os.path.join(objects_dir, 'wgd_total_cn_asymm.fst'),
+        (False, None, True, True, False): os.path.join(objects_dir, 'wgd_x2_total_cn_asymm.fst'),
         (False, 1, False, False, False): os.path.join(objects_dir, 'wgd_1_asymm.fst'),
         (False, 2, False, False, False): os.path.join(objects_dir, 'wgd_2_asymm.fst'),
         (False, 3, False, False, False): os.path.join(objects_dir, 'wgd_3_asymm.fst'),
         (False, 1, False, True, False): os.path.join(objects_dir, 'wgd_x2_1_asymm.fst'),
         (False, 1, True, False, False): os.path.join(objects_dir, 'wgd_total_cn_1_asymm.fst'),
+        (False, 1, True, True, False): os.path.join(objects_dir, 'wgd_x2_total_cn_1_asymm.fst'),
         (False, None, False, False, True): os.path.join(objects_dir, 'forced_1_wgd_asymm.fst'),
         (False, None, True, False, True): os.path.join(objects_dir, 'forced_1_wgd_total_cn_asymm.fst'),
         (False, None, False, True, True): os.path.join(objects_dir, 'forced_1_wgd_x2_asymm.fst'),

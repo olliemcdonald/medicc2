@@ -37,6 +37,8 @@ PAIR_TESTS = [
 FST_ASYMM_WGD = medicc.io.read_fst(no_wgd=False, total_copy_numbers=False, wgd_x2=False)
 FST_ASYMM_NOWGD = medicc.io.read_fst(no_wgd=True, total_copy_numbers=False, wgd_x2=False)
 FST_ASYMM_TOTAL = medicc.io.read_fst(no_wgd=False, total_copy_numbers=True, wgd_x2=False)
+FST_ASYMM_WGD_X2_TOTAL = medicc.io.read_fst(total_copy_numbers=True, wgd_x2=True)
+FST_ASYMM_WGD_X2_TOTAL_1 = medicc.io.read_fst(total_copy_numbers=True, wgd_x2=True, n_wgd=1)
 
 def _run_pair_test(pair_test: PairTest, is_wgd: bool, is_sym: bool, is_total_cn: bool) -> bool:
     """Runs individual pair test"""
@@ -109,3 +111,19 @@ def test_fstlib_sym_total_cn(pair: PairTest):
 
     test_score, expected_score = _run_pair_test(pair, is_wgd=True, is_sym=True, is_total_cn=True)
     assert expected_score == test_score, f"expected: {expected_score}, test: {test_score}"
+
+
+@pytest.mark.parametrize("fst", [FST_ASYMM_WGD_X2_TOTAL, FST_ASYMM_WGD_X2_TOTAL_1])
+def test_fstlib_wgd_x2_total_cn_single_wgd(fst):
+    td = fstlib.factory.from_string(
+        '22222X222',
+        isymbols=fst.input_symbols(),
+        osymbols=fst.output_symbols(),
+        arc_type=fst.arc_type())
+    tg = fstlib.factory.from_string(
+        '44444X444',
+        isymbols=fst.input_symbols(),
+        osymbols=fst.output_symbols(),
+        arc_type=fst.arc_type())
+
+    assert float(fstlib.score(fst, td, tg)) == 1.
